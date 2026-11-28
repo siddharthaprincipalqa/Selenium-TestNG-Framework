@@ -1,0 +1,16 @@
+[
+  {
+    "name": "Sample One",
+    "quantity": 1,
+    "address" : {
+      "Building": "MHM",
+      "Location": "Kondapur",
+      "City":     "Hyderabad",
+      "Pin":      500084
+    }
+  },
+  {
+    "name": "Sample Two",
+    "quantity": 3
+  }
+]
