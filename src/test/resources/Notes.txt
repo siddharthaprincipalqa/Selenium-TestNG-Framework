@@ -10,3 +10,25 @@ docker stop selenium-chrome
 docker rm selenium-chrome
 docker run -d --name selenium-chrome --shm-size=2g -e SE_NODE_MAX_SESSIONS=2 -p 127.0.0.1:4445:4444 -p 127.0.0.1:7900:7900 selenium/standalone-chrome:4.54.0-20261124
 mvn clean test "-Dexecution.mode=grid" "-Dgrid.url=http://127.0.0.1:4445" "-Dbrowser=chrome" "-Dheadless=false"
+
+git init
+git init -b main
+
+git status
+git status --short
+
+git branch --show-current
+git switch -c feature/my-change
+
+git add .gitignore pom.xml src testng.xml
+git add .github/workflows/testng-tests.yml
+git add .
+
+git commit -m "Describe your changes"
+
+git remote -v
+git remote add origin https://github.com/siddharthaprincipalqa/Selenium-TestNG-Framework.git
+
+git push -u origin main
+git push -u origin feature/my-change
+git push
