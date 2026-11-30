@@ -1,0 +1,437 @@
+GIT DAILY COMMANDS - POWERSHELL REFERENCE
+======================================
+
+Commands are followed by their purpose. Replace sample names and paths with your own.
+Run Git commands inside your project unless another location is specified.
+Git tracks local history; GitHub hosts repositories and pull requests.
+Branch names such as main, master, and feature/login-page are examples.
+Do not run every command in this document in sequence: many are alternatives.
+
+
+1. CHECK TOOL VERSIONS
+---------------------
+git --version
+    Show the installed Git version.
+
+gh --version
+    Show the GitHub CLI version, if installed. The gh commands below are optional;
+    Git commands do not require GitHub CLI.
+
+
+2. CONFIGURE COMMIT IDENTITY
+---------------------------
+git config --global user.name "Your Name"
+    Set the author name for future commits across your repositories.
+
+git config --global user.email "your-email@example.com"
+    Set the author email. Use an email verified with GitHub, or your GitHub
+    no-reply email if you want to keep your personal email private.
+
+git config user.name "Your Name"
+git config user.email "your-email@example.com"
+    Set identity for this repository only; overrides the global setting.
+
+git config --get user.name
+git config --get user.email
+    Show the effective identity in the current repository.
+
+
+3. CREATE A PROJECT FOLDER AND LOCAL REPOSITORY
+---------------------------------------------
+New-Item -ItemType Directory -Path "C:\Projects\MyProject"
+    Create the project directory. This is a PowerShell command, not Git.
+
+Set-Location "C:\Projects\MyProject"
+    Change into the project directory.
+
+git init -b main
+    Create a local Git repository with main as the initial branch.
+    This does not create a Maven project or a repository on GitHub.
+
+git rev-parse --show-toplevel
+    Show the root folder of the current repository.
+
+For a Maven project, create it in IntelliJ or use your normal project generator;
+then initialize Git from the folder containing pom.xml.
+
+
+4. CLONE AN EXISTING REPOSITORY - ALTERNATIVE TO GIT INIT
+------------------------------------------------------
+git clone https://github.com/YOUR_USERNAME/MyProject.git
+    Download an existing repository and its history into a MyProject folder.
+    Clone automatically configures the origin remote.
+
+git clone https://github.com/YOUR_USERNAME/MyProject.git MyLocalFolder
+    Clone into a folder with a different local name.
+
+Set-Location MyProject
+    Enter the cloned project folder. Do not run git init again after cloning.
+
+
+5. IGNORE GENERATED AND LOCAL FILES
+----------------------------------
+Create a .gitignore file in the project root. Typical Maven/IntelliJ entries:
+
+    target/
+    .allure/
+    .idea/
+    *.iml
+
+git check-ignore -v target/example.txt
+    Show which ignore rule matches a path.
+
+.gitignore does not remove files that Git already tracks. Never commit tokens,
+passwords, private keys, or environment-specific authentication files.
+
+
+6. CHECK STATUS AND REVIEW CHANGES
+---------------------------------
+git status
+    Show the current branch, staged changes, unstaged changes, and untracked files.
+
+git status --short
+    Show compact status. ?? means untracked; M means modified; A means added.
+    The first status column concerns staging; the second concerns working files.
+
+git diff
+    Show changes in tracked files that have not been staged.
+
+git diff --staged
+    Show exactly what the next commit will contain.
+
+git diff --stat
+    Summarize unstaged changes by file.
+
+git diff --check
+    Check unstaged changes for whitespace errors and introduced conflict markers.
+
+git diff --staged --check
+    Check staged changes for the same problems.
+
+Untracked file contents do not appear in ordinary git diff until they are added.
+
+
+7. STAGE AND COMMIT
+-------------------
+git add pom.xml
+    Stage one file.
+
+git add src testng.xml
+    Stage changes under src and in testng.xml.
+
+git add .
+    Stage changes under the current directory, including deletions, except ignored files.
+    Review git status first so you do not include unrelated files.
+
+git add -p
+    Interactively select individual changes from tracked files to stage.
+
+git restore --staged pom.xml
+    Unstage a file while preserving its working-copy edits. Requires an existing commit.
+
+git commit -m "Add browser configuration support"
+    Save the staged changes as a local commit. Does not upload anything.
+
+git show --stat HEAD
+    Show the latest commit and the files it changed.
+
+
+8. CREATE A GITHUB REPOSITORY AND CONNECT ORIGIN
+----------------------------------------------
+Browser option: create an empty GitHub repository with no README, license, or
+.gitignore when you already have a local project and commit.
+
+git remote add origin https://github.com/YOUR_USERNAME/MyProject.git
+    Register the GitHub repository address with the local nickname origin.
+    This does not upload files. Skip this if origin was already configured.
+
+git remote -v
+    Show fetch and push addresses for all configured remotes.
+
+git remote get-url origin
+    Show the address registered as origin.
+
+git remote set-url origin https://github.com/YOUR_USERNAME/MyProject.git
+    Change an existing origin URL; useful if origin already exists.
+
+git push -u origin main
+    Upload local main and remember origin/main as its upstream.
+    Usually used for an initial push before branch protection is enabled.
+
+Optional GitHub CLI alternative for creating an EMPTY remote repository:
+
+gh auth login
+    Authenticate GitHub CLI interactively. Never paste credentials into notes.
+
+gh repo create MyProject --private --source . --remote origin
+    Create a PRIVATE GitHub repository and connect the current local project.
+    Use instead of manually creating the repository and adding origin.
+    Requires a new repository name and no existing origin remote.
+
+git push -u origin main
+    Upload your existing local commit after creating the remote.
+
+If main is protected, direct pushes may be rejected. Use a feature branch and PR.
+
+
+9. CHECK, CREATE, AND SWITCH BRANCHES
+-----------------------------------
+git branch --show-current
+    Show the current branch name.
+
+git branch
+    List local branches. An asterisk marks the current branch.
+
+git branch -a
+    List local branches and locally known remote-tracking branches.
+
+git branch -vv
+    Show branch upstreams and ahead/behind information from the latest fetch.
+
+git switch -c feature/login-page
+    Create a feature branch from the current commit and switch to it.
+
+git switch main
+    Switch to an existing local main branch.
+
+git switch feature/login-page
+    Switch to an existing local feature branch.
+
+git switch --track origin/feature/login-page
+    Create a local tracking branch for an existing remote feature branch.
+
+git branch -m new-branch-name
+    Rename the current local branch. Does not rename a branch on GitHub.
+
+Commit or stash your work before switching if Git reports that edits would be overwritten.
+
+
+10. FETCH, PULL, AND PUSH
+------------------------
+git fetch origin
+    Update local knowledge of remote branches without changing your working files.
+
+git fetch origin --prune
+    Also remove stale remote-tracking references for deleted remote branches.
+
+git pull --ff-only
+    Fetch and update the current branch from its upstream only if a fast-forward
+    is possible. Stops rather than creating an unexpected merge commit.
+
+git pull --ff-only origin main
+    Fetch main and fast-forward the CURRENT branch to it if possible.
+    Normally switch to local main before using this command.
+
+git push -u origin feature/login-page
+    Publish the feature branch and configure its upstream.
+
+git push
+    Upload commits from the current branch to its configured upstream.
+
+Fetch does not integrate changes. Pull fetches and then integrates them.
+Push uploads commits, not uncommitted edits.
+
+
+11. NORMAL TEAM WORKFLOW - FEATURE BRANCH TO MAIN
+------------------------------------------------
+git switch main
+git pull --ff-only origin main
+git switch -c feature/login-page
+    Start a new feature branch from up-to-date main.
+
+Make your code changes, then:
+
+git status --short
+git diff
+git add src
+git diff --staged
+git commit -m "Add login Page Object"
+git push -u origin feature/login-page
+
+Create a pull request in GitHub: base = main, compare = feature/login-page.
+Review the changed files, wait for required CI checks, and obtain approvals if
+required by repository rules. Merge using GitHub after requirements are satisfied.
+A comment saying "Approved" is not an approving review; authors cannot approve
+their own PRs.
+
+Optional GitHub CLI commands:
+
+gh pr create --base main --head feature/login-page --title "Add login Page Object" --body "Adds a reusable login page."
+    Create the pull request.
+
+gh pr view --web
+    Open the current branch's pull request in your browser.
+
+gh pr checks
+    Show CI checks for the current branch's pull request.
+
+gh pr merge --merge
+    Merge its PR when repository requirements allow it and merge commits are enabled.
+    This does not bypass required approvals or checks.
+
+After the PR is merged:
+
+git switch main
+git pull --ff-only origin main
+    Bring the merged changes into your local main branch.
+
+Do not use git merge directly on main and push it when the repository requires PRs.
+
+
+12. CHECK AND RESOLVE MERGE CONFLICTS
+-----------------------------------
+First commit or stash unrelated work. On your FEATURE branch:
+
+git switch feature/login-page
+git fetch origin
+git merge origin/main
+    Bring the latest main changes into the feature branch. May report conflicts.
+
+git status
+git diff --name-only --diff-filter=U
+    List files with unresolved conflicts.
+
+Open each affected file and resolve sections like:
+
+    <<<<<<< HEAD
+    Your feature branch content
+    =======
+    Incoming main content
+    >>>>>>> origin/main
+
+Keep the intended final content, remove the markers, and save the file.
+Do not blindly accept all current/incoming changes without reviewing them.
+
+git add src/test/java/com/framework/pages/LoginPage.java
+    Mark this example file as resolved. Substitute each actual conflicted path.
+
+git diff --staged
+git diff --staged --check
+    Review the resolution and check for remaining markers/whitespace problems.
+
+Run the relevant tests before completing/pushing the resolution.
+
+git commit -m "Resolve merge conflicts with main"
+git push
+    Complete the merge commit and update your PR.
+
+git merge --abort
+    ALTERNATIVE: cancel an in-progress merge rather than completing it.
+    Use only while the merge is in progress; do not run after a successful commit.
+
+
+13. TEMPORARILY SAVE UNFINISHED WORK
+-----------------------------------
+git stash push -u -m "WIP before switching branches"
+    Save tracked edits and untracked files, then clear those changes locally.
+    Ignored files are not included.
+
+git stash list
+    List saved stashes.
+
+git stash show -p 'stash@{0}'
+    Inspect the latest stash's tracked changes. Quote stash references in PowerShell.
+
+git stash apply 'stash@{0}'
+    Restore the stash changes while retaining the stash entry. May cause conflicts.
+
+git stash drop 'stash@{0}'
+    Delete the stash entry AFTER verifying the work was restored or is no longer needed.
+
+git stash pop
+    Alternative to apply: restore the latest stash and remove it on success.
+
+
+14. VIEW HISTORY AND COMPARE VERSIONS
+------------------------------------
+git log --oneline -10
+    Show the latest ten commits in compact form.
+
+git log --oneline --graph --decorate --all
+    Show a branch/history graph using locally available references.
+
+git show HEAD
+    Show the latest commit and its changes.
+
+git log --oneline -- pom.xml
+    Show commits affecting one file.
+
+git blame src/test/java/com/framework/driver/DriverFactory.java
+    Show the most recent commit/author responsible for each line.
+
+git diff main...feature/login-page
+    Show feature-branch changes since its common ancestor with local main.
+    Fetch and use origin/main if you need the latest remote main instead.
+
+git rev-parse --short HEAD
+    Show the short commit ID for the current checked-out revision.
+
+git tag
+    List locally available version tags. Repositories do not have a single
+    automatic release version unless the team defines tags or other metadata.
+
+git describe --tags --always --dirty
+    Describe the revision using a reachable tag or commit ID, plus a dirty suffix
+    for relevant uncommitted changes. Untracked files alone may not add that suffix.
+
+
+15. UNDO CAREFULLY
+------------------
+git restore --staged pom.xml
+    Unstage edits without discarding them.
+
+git restore -- pom.xml
+    DISCARD unstaged tracked changes in pom.xml, restoring the index version.
+    Review git diff first. This loses those uncommitted edits.
+
+git commit --amend --no-edit
+    Add staged changes to the latest commit without changing its message.
+    Use only for a local, unpushed commit unless history rewriting is agreed.
+
+git commit --amend -m "Corrected commit message"
+    Rewrite the latest local commit's message. The commit ID changes.
+
+git revert COMMIT_ID
+    Create a new commit that reverses an earlier ordinary commit.
+    Preferred over rewriting shared history. Replace COMMIT_ID with the real hash.
+    Merge commits require additional decisions; do not apply this example blindly.
+
+
+16. REMOVE FILES OR STOP TRACKING THEM
+-------------------------------------
+git rm old-file.txt
+    Delete a tracked file from the working tree and stage its deletion.
+
+git mv old-name.txt new-name.txt
+    Rename a tracked file and stage the change.
+
+git rm --cached local-settings.properties
+    Stop tracking a file but KEEP the local copy. Add it to .gitignore too.
+    Existing committed copies remain in repository history.
+
+
+17. CLEAN UP MERGED BRANCHES
+----------------------------
+git switch main
+git pull --ff-only origin main
+git branch -d feature/login-page
+    Delete the local feature branch if Git considers it merged. Squash merges
+    may not be recognized as merged; inspect first instead of forcing deletion.
+
+git push origin --delete feature/login-page
+    Delete the branch on GitHub after its work is merged and it is no longer needed.
+
+git fetch origin --prune
+    Refresh remote-tracking references afterward.
+
+
+18. PRACTICAL CHECKLIST
+-----------------------
+Before committing: git status, git diff, git diff --staged.
+Before starting work: update local main, then create/switch to your feature branch.
+Before pushing: run relevant tests and inspect staged/committed changes.
+Before merging: review the PR, required checks, approvals, and conflicts.
+After merging: update local main; clean up the feature branch when appropriate.
+
+Repository approval requirements, required CI checks, and direct-push permissions
+are configured in GitHub rulesets/branch protection, not by a normal local Git command.
